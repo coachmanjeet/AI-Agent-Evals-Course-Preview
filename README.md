@@ -4,7 +4,7 @@ Learn to build evaluation frameworks you can trust, then use them to ship AI pro
 
 **Instructor:** Manjeet Singh · **Full course:** [AI Evals in Practice](https://live.bytebytego.com/courses/ai-evals) (ByteByteGo Live, 6 live sessions)
 
-This repo is the free preview of the paid course. It gives you a real taste, not a brochure: one complete hands-on lab, two browser tools, the full syllabus, study flashcards, and one live session deck. The full course adds the rest: 12 assignments, worked solutions, datasets, and the live sessions themselves.
+This repo is the free preview of the paid course. It gives you a real taste, not a brochure: one complete hands-on lab, three browser tools, the full syllabus, study flashcards, and one live session deck. The full course adds the rest: 12 assignments, worked solutions, datasets, and the live sessions themselves.
 
 ## Try it now, no setup
 
@@ -17,9 +17,10 @@ You are the product manager for Pronto, a demo grocery delivery agent. Three tab
 | Folder | What it is |
 |--------|------------|
 | `hands-on-practice/` | The complete sample lab: one page, three tabs, reference answers included |
-| `tools/` | All 33 course tools in one index, filterable by role (AI PM, AI Engineer, Data Science and Research); three are free here, the rest are in the full course |
+| `tools/` | All 34 course tools in one index, filterable by role (AI PM, AI Engineer, Data Science and Research); four are free here, the rest are in the full course |
 | `tools/trace-viewer/` | Annotate agent traces in your browser, with a built-in Pronto sample |
 | `tools/judge-calibration-game/` | Calibrate your LLM judge against gold labels |
+| `tools/eval-builder/` | Build an eval for anything in three steps, export the report |
 | `syllabus.md` | The full 6-week syllabus: themes, topics, and what each week teaches |
 | `resources/glossary.md` | Eval terms in plain English |
 | `resources/faq.md` | The questions students ask most |
@@ -35,7 +36,7 @@ You are the product manager for Pronto, a demo grocery delivery agent. Three tab
 | Hands-on work | 1 complete browser lab | The same lab plus 12 assignments across 6 weeks |
 | Datasets | Lab data only | 24 Pronto support tickets, a 48-row gold set, a 12-row regression set |
 | Solutions | Reference answers inside the lab | Worked solutions released weekly |
-| Tools | Trace viewer and judge game in the browser | Same, plus LangSmith and Braintrust workflows |
+| Tools | Trace viewer, judge game, and eval builder in the browser | Same, plus LangSmith and Braintrust workflows |
 | Extras | Flashcards, glossary, FAQ, one live deck | Claude Code skills for eval workflows, and the full deck set |
 | Price | Free, MIT licensed | Paid, on ByteByteGo |
 

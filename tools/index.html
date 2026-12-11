@@ -53,7 +53,7 @@
 <body>
 <main>
   <h1>Tools</h1>
-  <p class="lede">Every tool in the course, in one place. Listed in the order the work comes up across a feature&rsquo;s life. Pick your role to filter. Three tools are free here: the Trace Viewer, the Judge Calibration Game, and the hands-on lab. The rest are in the full course.</p>
+  <p class="lede">Every tool in the course, in one place. Listed in the order the work comes up across a feature&rsquo;s life. Pick your role to filter. Four tools are free here: the Trace Viewer, the Judge Calibration Game, the hands-on lab, and the Eval Builder. The rest are in the full course.</p>
 
   <div class="filters" role="group" aria-label="Filter by role">
     <button class="chip" data-role="all" aria-pressed="true">All</button>
@@ -219,8 +219,18 @@
     </div>
   </div>
 
-  <div class="tool" data-roles="engineer" data-text="write-judge-prompt failure mode needs a judge binary pass fail">
+  <div class="tool" data-roles="all pm engineer dsr" data-text="eval builder build eval anything model prompt agent harness report">
     <div class="num">18</div>
+    <div class="body">
+      <p class="situation">You need to write an eval, and the blank page is the problem.</p>
+      <p class="desc"><a href="eval-builder/">Eval Builder</a> &mdash; pick what to evaluate, build the eval step by step, export the report. No setup, no keys.</p>
+      <p class="meta"><span class="tag">Browser tool</span><span>Week 1</span><span>AI PM</span><span>AI Engineer</span><span>Data Science and Research</span></p>
+    </div>
+  </div>
+
+
+  <div class="tool" data-roles="engineer" data-text="write-judge-prompt failure mode needs a judge binary pass fail">
+    <div class="num">19</div>
     <div class="body">
       <p class="situation">A failure mode needs a judge.</p>
       <p class="desc"><a href="../syllabus.md">write-judge-prompt</a> &mdash; designs binary pass/fail LLM judges, one failure mode per judge.</p>
@@ -229,7 +239,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="eval rubric template judge rubric anchors mean something">
-    <div class="num">19</div>
+    <div class="num">20</div>
     <div class="body">
       <p class="situation">A judge needs a rubric with anchors that mean something.</p>
       <p class="desc"><a href="../syllabus.md">Eval rubric template</a> &mdash; the rubric shape every judge in the course follows.</p>
@@ -238,7 +248,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="validate-evaluator judge written but is it right calibrate human labels">
-    <div class="num">20</div>
+    <div class="num">21</div>
     <div class="body">
       <p class="situation">A judge is written, but is it right?</p>
       <p class="desc"><a href="../syllabus.md">validate-evaluator</a> &mdash; calibrates your judge against human labels. Uncalibrated judges are the silent killer.</p>
@@ -247,7 +257,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="human evals guide humans grade grading hold up">
-    <div class="num">21</div>
+    <div class="num">22</div>
     <div class="body">
       <p class="situation">You need humans to grade, and the grading needs to hold up.</p>
       <p class="desc"><a href="../syllabus.md">Human evals guide</a> &mdash; how to run human grading so the labels are worth calibrating against.</p>
@@ -256,7 +266,7 @@
   </div>
 
   <div class="tool planned" data-roles="all pm engineer dsr" data-text="eval statistics calculators number ready to quote wilson clopper-pearson mcnemar sample size power pass reliability">
-    <div class="num">22</div>
+    <div class="num">23</div>
     <div class="body">
       <p class="situation">A number exists, but is it ready to quote?</p>
       <p class="desc">Eval statistics calculators &mdash; Wilson and Clopper-Pearson intervals, McNemar paired test, sample-size and power, pass-to-the-k estimator. Static pages, no keys.</p>
@@ -265,7 +275,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="uig user input grid dataset coverage gaps synthetic query matrix">
-    <div class="num">23</div>
+    <div class="num">24</div>
     <div class="body">
       <p class="situation">The dataset might have coverage gaps.</p>
       <p class="desc"><a href="../syllabus.md">uig</a> &mdash; builds a User Input Grid to audit dataset coverage and find the gaps.</p>
@@ -274,7 +284,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="evaluate-rag rag answer wrong retrieval or generation">
-    <div class="num">24</div>
+    <div class="num">25</div>
     <div class="body">
       <p class="situation">The RAG answer is wrong, but is it retrieval or generation?</p>
       <p class="desc"><a href="../syllabus.md">evaluate-rag</a> &mdash; retrieval versus generation scoring for the RAG week.</p>
@@ -283,7 +293,7 @@
   </div>
 
   <div class="tool" data-roles="engineer" data-text="generate-synthetic-data coverage gaps real world synthetic input generation">
-    <div class="num">25</div>
+    <div class="num">26</div>
     <div class="body">
       <p class="situation">Coverage has gaps the real world has not given you.</p>
       <p class="desc"><a href="../syllabus.md">generate-synthetic-data</a> &mdash; dimension-based synthetic input generation. Use it when you need coverage; use ticket-to-eval when production hands you real failures.</p>
@@ -294,7 +304,7 @@
   <h2 class="section" data-section>In production</h2>
 
   <div class="tool" data-roles="engineer" data-text="ticket-to-eval one real ticket become a test regression coverage row">
-    <div class="num">26</div>
+    <div class="num">27</div>
     <div class="body">
       <p class="situation">One real ticket should become a test.</p>
       <p class="desc"><a href="../syllabus.md">ticket-to-eval</a> &mdash; turns one Pronto ticket into two dataset rows: a regression row and a generalized coverage row. Strips PII first.</p>
@@ -303,7 +313,7 @@
   </div>
 
   <div class="tool" data-roles="all pm engineer dsr" data-text="eval-audit eval pipeline exists what is broken second opinion production harness">
-    <div class="num">27</div>
+    <div class="num">28</div>
     <div class="body">
       <p class="situation">An eval pipeline exists, but what is broken in it?</p>
       <p class="desc"><a href="../syllabus.md">eval-audit</a> &mdash; audits an existing eval pipeline and prioritizes what is broken. A second opinion on your production harness.</p>
@@ -312,7 +322,7 @@
   </div>
 
   <div class="tool" data-roles="dsr" data-text="experiment pre-registration decision rule locked before see data">
-    <div class="num">28</div>
+    <div class="num">29</div>
     <div class="body">
       <p class="situation">The decision rule should be locked before you see the data.</p>
       <p class="desc"><a href="../syllabus.md">Experiment pre-registration</a> &mdash; lock the decision rule before you see the data.</p>
@@ -321,7 +331,7 @@
   </div>
 
   <div class="tool" data-roles="dsr" data-text="eval debt register quarterly audit eval program health">
-    <div class="num">29</div>
+    <div class="num">30</div>
     <div class="body">
       <p class="situation">The eval program needs a quarterly health audit.</p>
       <p class="desc"><a href="../syllabus.md">Eval debt register</a> &mdash; a quarterly audit of your eval program&rsquo;s health.</p>
@@ -330,7 +340,7 @@
   </div>
 
   <div class="tool" data-roles="dsr" data-text="eval contracts organize evals contracts kappa gated deployment">
-    <div class="num">30</div>
+    <div class="num">31</div>
     <div class="body">
       <p class="situation">Evals should be contracts with a deployment gate.</p>
       <p class="desc"><a href="../syllabus.md">Eval contracts</a> &mdash; organize evals as contracts with kappa-gated deployment.</p>
@@ -339,7 +349,7 @@
   </div>
 
   <div class="tool" data-roles="dsr" data-text="cross-modal-consistency agent reads photo writes text agree claim by claim">
-    <div class="num">31</div>
+    <div class="num">32</div>
     <div class="body">
       <p class="situation">The agent reads a photo and writes text, and the two should agree.</p>
       <p class="desc"><a href="../syllabus.md">Cross-modal consistency</a> &mdash; check outputs against each other, claim by claim.</p>
@@ -348,7 +358,7 @@
   </div>
 
   <div class="tool" data-roles="dsr" data-text="ingestion fidelity agent actually saw heard input right">
-    <div class="num">32</div>
+    <div class="num">33</div>
     <div class="body">
       <p class="situation">Did the agent actually see the input right?</p>
       <p class="desc"><a href="../syllabus.md">Ingestion fidelity</a> &mdash; grade whether the agent actually saw or heard the input right.</p>
@@ -357,7 +367,7 @@
   </div>
 
   <div class="tool planned" data-roles="pm engineer" data-text="production kit capstone ship-or-hold call evidence run card evaluation card release gate change impact monitoring plan">
-    <div class="num">33</div>
+    <div class="num">34</div>
     <div class="body">
       <p class="situation">The capstone needs a ship-or-hold call with evidence.</p>
       <p class="desc">Production kit &mdash; run card and preregistration record, evaluation card, release gate designer with a dated decision log, change impact worksheet, and monitoring plan builder.</p>

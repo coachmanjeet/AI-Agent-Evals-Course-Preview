@@ -2,7 +2,7 @@
 
 **Instructor:** Manjeet Singh · **Format:** 6 live sessions on ByteByteGo, plus office hours · **Full course:** https://live.bytebytego.com/courses/ai-evals
 
-This is the syllabus for the full course. This repo is the free preview: it contains the syllabus, one complete hands-on lab, two browser tools, flashcards, and one live deck. The assignments, worked solutions, and datasets below belong to the full course.
+This is the syllabus for the full course. This repo is the free preview: it contains the syllabus, one complete hands-on lab, three browser tools, flashcards, and one live deck. The assignments, worked solutions, and datasets below belong to the full course.
 
 ## The 6 weeks
 
@@ -35,4 +35,4 @@ Each week has two assignments. One demo agent, Pronto (a grocery delivery suppor
 
 ## What the preview covers
 
-The `hands-on-practice/` lab in this repo is a complete Week 1 style exercise: write your first eval, trace your first failure, and make the ship or hold call. It runs in the browser with no setup and no keys. The `tools/` folder has the trace viewer and the judge calibration game from Weeks 1 and 2.
+The `hands-on-practice/` lab in this repo is a complete Week 1 style exercise: write your first eval, trace your first failure, and make the ship or hold call. It runs in the browser with no setup and no keys. The `tools/` folder has the trace viewer, the judge calibration game, and the eval builder from Weeks 1 and 2.

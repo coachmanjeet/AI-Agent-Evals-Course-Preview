@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build an eval for anything — AI Evals Course</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23187a45'/%3E%3Cpath d='M29 52l15 15 28-31' fill='none' stroke='white' stroke-width='10'/%3E%3C/svg%3E">
+  <style>
+/* Self-contained: system fonts, no CDN, no network calls. Works from a file.
+   Same look as the hands-on lab. */
+:root {
+  --ink: #1c2420; --muted: #5d6862; --line: #d3d9d2; --wash: #f3f5f2;
+  --green: #187a45; --green-soft: #e3f1e8; --red: #b5382b; --red-soft: #fae8e5;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink);
+  font: 16px/1.5 Arial, "Helvetica Neue", Helvetica, sans-serif; }
+a { color: var(--green); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.top { padding: 28px 0 0; }
+h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 8px; }
+.lede { max-width: 68ch; margin: 0 0 22px; color: var(--muted); }
+
+/* Tabs: a real 1-2-3 sequence, so they are numbered. */
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--ink); }
+.tab { font: inherit; font-weight: 700; padding: 12px 18px 10px; cursor: pointer;
+  background: var(--wash); color: var(--muted); border: 2px solid transparent;
+  border-bottom: 0; border-radius: 6px 6px 0 0; display: flex; gap: 10px; align-items: center; }
+.tab .num { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor;
+  font-size: 13px; display: grid; place-items: center; flex: none; }
+.tab[aria-selected="true"] { background: #fff; color: var(--ink); border-color: var(--ink);
+  margin-bottom: -2px; padding-bottom: 12px; }
+.tab.done .num { background: var(--green); border-color: var(--green); color: #fff; }
+
+main { padding: 26px 0 80px; }
+.panel[hidden] { display: none; }
+.intro { font-size: 18px; max-width: 62ch; margin: 0 0 8px; }
+.step { border-top: 1px solid var(--line); padding: 22px 0 6px; margin-top: 22px; }
+.step h2 { font-size: 20px; margin: 0 0 6px; display: flex; gap: 10px; align-items: baseline; }
+.step h2 span { color: var(--green); }
+.step p { max-width: 68ch; margin: 0 0 12px; }
+.hint { color: var(--muted); font-size: 14px; }
+
+/* Help tips: click to see more. One short answer, no walls of text. */
+details.tip { border: 1px dashed #aeb7af; border-radius: 6px; padding: 8px 14px; margin: 10px 0; max-width: 72ch; }
+details.tip summary { font-weight: 700; cursor: pointer; }
+details.tip p { margin: 6px 0 2px; }
+details.tip summary::marker { color: var(--green); }
+
+/* Target cards */
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.card { border: 2px solid var(--line); border-radius: 8px; padding: 14px 16px; cursor: pointer; background: #fff; }
+.card:hover { border-color: var(--ink); }
+.card.on { border-color: var(--green); background: var(--green-soft); }
+.card b { display: block; font-size: 17px; }
+.card span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+.card .tip { margin: 10px 0 0; border-style: solid; border-color: var(--line); background: #fff; }
+.card.form { cursor: default; margin: 14px 0; }
+.card.form:hover { border-color: var(--line); }
+.card.form h3 { margin: 0 0 4px; font-size: 16px; }
+
+/* Form bits */
+label.f, p.f { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; }
+textarea, input[type="text"], select { width: 100%; font: inherit; color: var(--ink);
+  padding: 8px 10px; border: 1px solid #aeb7af; border-radius: 4px; background: #fff; }
+textarea { min-height: 62px; resize: vertical; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+.btn { font: inherit; font-weight: 700; font-size: 15px; padding: 8px 16px; border-radius: 4px;
+  border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+.btn:hover { background: var(--wash); }
+.btn.go { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.go:hover { background: #126437; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.quiet { border-color: transparent; text-decoration: underline; padding: 8px 6px; font-weight: 400; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.pick { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick .btn.on { background: var(--ink); color: #fff; }
+.fb { padding: 10px 14px; border-radius: 4px; margin: 10px 0; max-width: 72ch; background: var(--wash); }
+.fb p { margin: 0 0 6px; } .fb p:last-child { margin: 0; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 14px; color: var(--muted); font-weight: 700; }
+td.n, th.n { text-align: right; padding-right: 16px; white-space: nowrap; }
+
+/* Report preview. Keep these rules in sync with REPORT_CSS in builder.js,
+   which is what the downloaded file uses. */
+.report { border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; margin: 14px 0; }
+.report .crumbs { color: var(--muted); font-size: 14px; margin: 0; }
+.report h2 { font-size: 28px; margin: 4px 0 12px; }
+.report .tag { font-size: 13px; font-weight: 700; color: var(--green); background: var(--green-soft);
+  padding: 2px 8px; border-radius: 999px; }
+.report .stats { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line); padding: 12px 0; margin: 0; }
+.report .stats div { margin: 0; }
+.report .stats dt { font-size: 13px; color: var(--muted); }
+.report .stats dd { margin: 0; font-weight: 700; }
+.report .rtabs { display: flex; gap: 16px; margin: 16px 0; }
+.report .rtabs .on { font-weight: 700; border-bottom: 2px solid var(--ink); }
+.report .rtabs a { text-decoration: none; }
+.report h3 { font-size: 19px; margin: 24px 0 6px; }
+.report .tests { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+
+.keepgoing { border-top: 2px solid var(--ink); padding: 12px 0 16px; margin-top: 28px; }
+.keepgoing h2 { font-size: 15px; margin: 0 0 6px; }
+.keepgoing ul { margin: 0; padding-left: 20px; font-size: 14.5px; }
+.keepgoing li { margin-bottom: 6px; }
+#toast { min-height: 20px; color: var(--green); font-weight: 700; margin: 8px 0 0; }
+footer { font-size: 14px; color: var(--muted); padding: 0 0 40px; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .cards { grid-template-columns: 1fr; }
+  .tab { padding: 10px; font-size: 14px; }
+  h1 { font-size: 24px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .tabs { gap: 2px; }
+  .tab { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 13px; gap: 6px; }
+  .tab[aria-selected="true"] { padding-bottom: 10px; }
+}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Build an eval for anything</h1>
+    <p class="lede">Pick what to evaluate, build the eval step by step, export the report. One page, no sign-up, no keys. Your answers stay in this browser.</p>
+    <div class="tabs" role="tablist" aria-label="The three steps">
+      <button type="button" class="tab" role="tab" id="tab-1" data-step="1" aria-controls="step-1"><span class="num">1</span>Pick what to evaluate</button>
+      <button type="button" class="tab" role="tab" id="tab-2" data-step="2" aria-controls="step-2"><span class="num">2</span>Build it</button>
+      <button type="button" class="tab" role="tab" id="tab-3" data-step="3" aria-controls="step-3"><span class="num">3</span>Export</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ Step 1 ============ -->
+    <section class="panel" id="step-1" role="tabpanel" aria-labelledby="tab-1">
+      <p class="intro">An eval is a repeatable check of one behavior you care about, with evidence for deciding whether it passed.</p>
+      <label class="f" for="name">Name your eval</label>
+      <input type="text" id="name" placeholder="My Pronto refund eval">
+      <div class="step">
+        <h2><span>1</span>Pick what to evaluate</h2>
+        <details class="tip"><summary>Why this matters</summary><p>Pick the thing you want to test. The starter loads into step 2, and you edit every word of it.</p></details>
+        <div class="cards" id="target-cards"></div>
+        <div class="row"><button type="button" class="btn go" id="to-step-2" data-act="goto" data-step="2">Build it</button></div>
+      </div>
+    </section>
+
+    <!-- ============ Step 2 ============ -->
+    <section class="panel" id="step-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <p class="intro">Three short moves. Each one has a help tip if you want more.</p>
+
+      <div class="step">
+        <h2><span>2a</span>Who relies on it, then list up to 3 failures</h2>
+        <details class="tip"><summary>Why this matters</summary><p>Name who relies on the agent. If an outcome leaves no evidence, the first fix is to make the agent leave some.</p></details>
+        <div id="who-box"></div>
+        <div id="starter-offer"></div>
+        <details class="tip"><summary>Why this matters</summary><p>Start with real failures. Review three to five examples by hand and write down what you would fix and what would make you reject the result.</p></details>
+        <div id="failures"></div>
+      </div>
+
+      <div class="step">
+        <h2><span>2b</span>Split the checks</h2>
+        <details class="tip"><summary>Why this matters</summary><p>Use the simplest evaluator that can settle the question. Prefer a code check whenever the trace holds the evidence. A code check costs almost nothing and gives the same answer every time.</p></details>
+        <div id="checks"></div>
+      </div>
+
+      <div class="step">
+        <h2><span>2c</span>Set the rules before you see scores</h2>
+        <details class="tip"><summary>Why this matters</summary><p>Set the rules before you see the scores. A high average should not hide a serious failure. Skipped checks are NOT RUN, never a pass.</p></details>
+        <div id="rules"></div>
+        <div class="row">
+          <button type="button" class="btn" data-act="goto" data-step="1">Back</button>
+          <button type="button" class="btn go" data-act="goto" data-step="3">See the report</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Step 3 ============ -->
+    <section class="panel" id="step-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <p class="intro">This is the whole eval in one page.</p>
+      <details class="tip"><summary>Why this matters</summary><p>This is the whole eval in one page: what it measures, how it was built, and the rules that decide release. Download it and share it as a file.</p></details>
+      <div id="report"></div>
+      <div class="row">
+        <button type="button" class="btn go" data-act="download">Download the report</button>
+        <button type="button" class="btn" data-act="goto" data-step="2">Back to build</button>
+        <button type="button" class="btn quiet" data-act="reset">Start over</button>
+      </div>
+      <p class="hint">Downloads as <b id="dl-name"></b></p>
+      <div id="toast" aria-live="polite"></div>
+
+      <div class="keepgoing">
+        <h2>Keep going</h2>
+        <ul>
+          <li><a href="../../hands-on-practice/">Hands-on Practice Lab</a>: write your first eval on Pronto, read traces, make the weekly ship-or-hold call</li>
+          <li><a href="../trace-viewer/" target="_blank" rel="noopener">Trace Viewer</a>: read real OTel traces</li>
+          <li><a href="../judge-calibration-game/" target="_blank" rel="noopener">Judge Calibration Game</a>: measure how much to trust a judge</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Method: <a href="https://manjeet.substack.com/p/how-to-write-evals-for-anything">How to Write Evals for Anything</a>.
+    Additions: <a href="https://www.linkedin.com/pulse/how-build-evals-agent-starting-its-traces-hamza-tahir-o1ykf/">How to build evals for an agent, starting with its traces</a> (Hamza Tahir).
+    <br><a href="https://github.com/coachmanjeet/AI-Agent-Evals-Course-Preview">AI Evals in Practice, course repo</a>
+  </footer>
+</div>
+
+<script src="./builder-data.js"></script>
+<script src="./builder.js"></script>
+</body>
+</html>
