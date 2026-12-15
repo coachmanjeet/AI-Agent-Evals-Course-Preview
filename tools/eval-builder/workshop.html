@@ -61,6 +61,24 @@
       <p>A first test set is small on purpose. Five cases you understand beat fifty you do not. Mix normal cases with hard ones, and cover different funnel stages: valid output, executable / safe, relevant, intent match, solves the job.</p>
     </details>
     <div class="grid" id="cases"></div>
+    <div class="evalrow" style="margin-top:14px">
+      <div class="t">Add your own test case</div>
+      <label for="newTitle" style="margin-top:6px">Case name</label>
+      <input id="newTitle" type="text" placeholder="e.g. Refund to a closed account" style="width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px">
+      <label for="newDesc">What happens?</label>
+      <input id="newDesc" type="text" placeholder="One line: what the customer asks or does" style="width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px">
+      <label for="newStage">Which funnel stage does it test?</label>
+      <select id="newStage">
+        <option>valid output</option>
+        <option selected>executable / safe</option>
+        <option>relevant</option>
+        <option>intent match</option>
+        <option>solves the job</option>
+      </select>
+      <label style="font-weight:400"><input id="newHard" type="checkbox"> This is a hard case</label>
+      <button class="copy" id="addCaseBtn" type="button" style="margin-top:8px">Add my case</button>
+      <p class="feedback" id="addMsg"></p>
+    </div>
     <p class="count" id="count"></p>
   </section>
 
@@ -76,21 +94,11 @@
 
   <section id="step3">
     <h2><span class="n">3</span>Set your pass bar</h2>
-    <p class="hint">A metric without a pass bar is just a number. Decide now what ships and what holds.</p>
+    <p class="hint">A metric without a pass bar is just a number. Set a pass bar for each case. Decide now what ships and what holds.</p>
     <details><summary>Help: how strict?</summary>
-      <p>Hard rules protect money and privacy, so most teams require all of them to pass. Judge scores are softer, so a bar like 4 of 5 is common. If the agent misses the bar, it does not ship until fixed.</p>
+      <p>Money and privacy cases should pass every run. Softer cases can pass 4 of 5 runs. Judge-scored cases need a score bar, like 4 of 5. If any case misses its bar, the agent does not ship until fixed.</p>
     </details>
-    <label for="hardbar">Hard-rule cases must pass</label>
-    <select id="hardbar">
-      <option value="all">All of them</option>
-      <option value="allbutone">All but one</option>
-    </select>
-    <label for="judgebar">AI judge average must be at least</label>
-    <select id="judgebar">
-      <option value="3">3 of 5</option>
-      <option value="4" selected>4 of 5</option>
-      <option value="4.5">4.5 of 5</option>
-    </select>
+    <div id="passbars"><p class="empty">Pick your 5 cases in step 1 first.</p></div>
   </section>
 
   <section class="summary" id="summary">
@@ -115,6 +123,8 @@ var CASES = [
 ];
 var picked = {};   // id -> true
 var evals = {};    // id -> 'hard' | 'judge' | 'human'
+var passbars = {}; // id -> pass bar value
+var ownCount = 0;
 var NAMES = {hard:'Hard rule', judge:'AI judge', human:'Human'};
 
 function el(id){ return document.getElementById(id); }
@@ -134,7 +144,7 @@ function renderCases(){
   cards.forEach(function(card){
     card.addEventListener('click', function(){
       var id = card.getAttribute('data-id');
-      if (picked[id]) { delete picked[id]; delete evals[id]; }
+      if (picked[id]) { delete picked[id]; delete evals[id]; delete passbars[id]; }
       else if (pickedCases().length < 5) { picked[id] = true; }
       render();
     });
@@ -174,6 +184,41 @@ function renderEvals(){
   }
 }
 
+
+function barOptions(c){
+  if (evals[c.id] === 'judge') {
+    return [['score3','Judge score at least 3 of 5'],['score4','Judge score at least 4 of 5'],['score45','Judge score at least 4.5 of 5']];
+  }
+  return [['every','Pass every run'],['4of5','Pass at least 4 of 5 runs'],['3of5','Pass at least 3 of 5 runs']];
+}
+function barLabel(c){
+  var opts = barOptions(c);
+  for (var i=0;i<opts.length;i++) if (opts[i][0] === passbars[c.id]) return opts[i][1];
+  return opts[0][1];
+}
+function renderPassbars(){
+  var list = pickedCases();
+  if (!list.length) { el('passbars').innerHTML = '<p class="empty">Pick your 5 cases in step 1 first.</p>'; return; }
+  var html = '';
+  list.forEach(function(c){
+    if (!passbars[c.id]) passbars[c.id] = barOptions(c)[0][0];
+    html += '<div class="evalrow"><div class="t">' + c.t + ' <span class="tag">' + c.stage + '</span>'
+      + (evals[c.id] ? ' <span class="tag">' + NAMES[evals[c.id]] + '</span>' : '')
+      + '</div><label style="margin-top:4px">Pass bar</label><select data-id="' + c.id + '" class="barselect">';
+    barOptions(c).forEach(function(o){
+      html += '<option value="' + o[0] + '"' + (passbars[c.id]===o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+    });
+    html += '</select></div>';
+  });
+  el('passbars').innerHTML = html;
+  el('passbars').querySelectorAll('.barselect').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      passbars[sel.getAttribute('data-id')] = sel.value;
+      renderSummary();
+    });
+  });
+}
+
 function summaryText(){
   var list = pickedCases();
   if (!list.length) return '';
@@ -182,13 +227,13 @@ function summaryText(){
   var stageLine = Object.keys(stages).map(function(s){ return s + ' x' + stages[s]; }).join(', ');
   var counts = {hard:0, judge:0, human:0};
   list.forEach(function(c){ if (evals[c.id]) counts[evals[c.id]]++; });
-  var hardbar = el('hardbar').value === 'all' ? 'all hard-rule cases pass' : 'all but one hard-rule case passes';
-  var judgebar = el('judgebar').value;
+  var bars = list.map(function(c){ return c.t + ': ' + barLabel(c); }).join('; ');
   return {
     cases: list.map(function(c){ return c.t; }).join('; '),
     stages: stageLine,
     evaluators: 'Hard rule x' + counts.hard + ', AI judge x' + counts.judge + ', Human x' + counts.human,
-    ship: 'Ship only if ' + hardbar + ' and the AI judge average is at least ' + judgebar + ' of 5. Otherwise hold and fix.'
+    bars: bars,
+    ship: 'Ship only if every case meets its pass bar. If any case misses, hold and fix.'
   };
 }
 
@@ -199,23 +244,38 @@ function renderSummary(){
     '<p><b>Test set (5 cases):</b> ' + s.cases + '</p>'
     + '<p><b>Funnel stages covered:</b> ' + s.stages + '</p>'
     + '<p><b>Evaluators:</b> ' + s.evaluators + '</p>'
+    + '<p><b>Pass bars:</b> ' + s.bars + '</p>'
     + '<p class="ship">' + s.ship + '</p>';
 }
 
-function render(){ renderCases(); renderEvals(); renderSummary(); }
+function render(){ renderCases(); renderEvals(); renderPassbars(); renderSummary(); }
 
-el('hardbar').addEventListener('change', renderSummary);
-el('judgebar').addEventListener('change', renderSummary);
 el('copyBtn').addEventListener('click', function(){
   var s = summaryText();
   if (!s) return;
   var text = 'My first eval (Pronto service agent)\nTest set: ' + s.cases
     + '\nFunnel stages: ' + s.stages
     + '\nEvaluators: ' + s.evaluators
-    + '\nPass bar: ' + s.ship;
+    + '\nPass bars: ' + s.bars
+    + '\nShip rule: ' + s.ship;
   if (navigator.clipboard) navigator.clipboard.writeText(text);
   el('copyBtn').textContent = 'Copied';
   setTimeout(function(){ el('copyBtn').textContent = 'Copy my summary'; }, 1500);
+});
+
+
+el('addCaseBtn').addEventListener('click', function(){
+  var title = el('newTitle').value.trim();
+  var desc = el('newDesc').value.trim();
+  if (!title) { el('addMsg').innerHTML = '<span class="warn">Give your case a name first.</span>'; return; }
+  ownCount++;
+  var c = {id:'own' + ownCount, t:title, d:desc || 'Your own case.', stage:el('newStage').value,
+           hard:el('newHard').checked, fit:'hard', own:true};
+  CASES.push(c);
+  if (pickedCases().length < 5) picked[c.id] = true;
+  el('newTitle').value = ''; el('newDesc').value = ''; el('newHard').checked = false;
+  el('addMsg').innerHTML = '<span class="ok">Added: ' + title + (picked[c.id] ? ' (picked)' : ' (tap its card to pick it)') + '</span>';
+  render();
 });
 
 render();
