@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectory Lab — AI Evals in Practice</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color:#101821; background:#fff; margin:0; padding:0 20px 60px; }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 36px; margin: 40px 0 8px; letter-spacing:-.5px; }
+  .lede { font-size: 16px; color:#4F5C6E; margin:0 0 20px; line-height:1.5; }
+  .passes { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 24px; }
+  .pass-chip { border:1px solid #B2C0D6; border-radius:999px; padding:6px 12px; font-size:13px; color:#4F5C6E; }
+  .pass-chip.active { background:#101821; color:#fff; border-color:#101821; }
+  .pass-chip.done { background:#E7F5EC; border-color:#2E7D4F; color:#1E5B38; }
+  select, textarea, input[type=text] { font: inherit; padding:8px 10px; border:1px solid #B2C0D6; border-radius:8px; width:100%; }
+  textarea { min-height:64px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; border:1px solid #101821; background:#101821; color:#fff; border-radius:8px; padding:9px 16px; cursor:pointer; }
+  button.ghost { background:#fff; color:#101821; border-color:#B2C0D6; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .card { border:1px solid #DCE3EE; border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .card h2 { font-size:19px; margin:0 0 6px; }
+  .hint { color:#4F5C6E; font-size:14px; margin:0 0 12px; line-height:1.5; }
+  .step { border:1px solid #DCE3EE; border-left:4px solid #B2C0D6; border-radius:8px; padding:10px 14px; margin:8px 0; cursor:pointer; }
+  .step:hover { border-color:#7C93B8; }
+  .step.user { border-left-color:#2563EB; }
+  .step.agent { border-left-color:#7C3AED; }
+  .step.tool_call { border-left-color:#D97706; }
+  .step.tool_result { border-left-color:#2E7D4F; background:#F7FAF8; }
+  .step.picked { outline:2px solid #D97706; background:#FFF7ED; }
+  .step .meta { font-size:12px; color:#4F5C6E; text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; }
+  .step .text { font-size:15px; line-height:1.5; white-space:pre-wrap; }
+  .step code { background:#F1F5F9; padding:1px 5px; border-radius:4px; font-size:13px; }
+  .q { border-top:1px solid #EEF2F7; padding:12px 0; }
+  .q:first-of-type { border-top:none; }
+  .q p { margin:0 0 8px; font-size:15px; }
+  .yn button { background:#fff; color:#101821; border-color:#B2C0D6; padding:6px 14px; }
+  .yn button.sel-yes { background:#FDECEC; border-color:#B3261E; color:#B3261E; }
+  .yn button.sel-no { background:#E7F5EC; border-color:#2E7D4F; color:#1E5B38; }
+  .evidence { font-size:13px; color:#4F5C6E; margin-top:6px; }
+  .outcome-box { background:#F8FAFC; border:1px solid #DCE3EE; border-radius:8px; padding:12px 14px; margin:10px 0; }
+  .outcome-box .meta { font-size:12px; color:#4F5C6E; text-transform:uppercase; letter-spacing:.4px; }
+  .score { font-size:17px; line-height:1.6; }
+  .hidden { display:none; }
+  footer { color:#4F5C6E; font-size:13px; margin-top:32px; }
+  a { color:#2563EB; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trajectory Lab</h1>
+  <p class="lede">Learn to read an agent trajectory and grade it by hand. A trajectory is the story of one agent session: user, agent, tool calls, and tool results, in order. Work the five passes in order. Do not skip ahead, each pass protects you from a grading mistake.</p>
+  <div class="passes" id="passChips"></div>
+
+  <div class="card">
+    <h2>Pick a trajectory</h2>
+    <p class="hint">Pronto is a grocery delivery support agent. Rule: refunds over $50 need human approval. Delivery fee is refunded when the order is over 60 minutes late.</p>
+    <select id="trajSelect"></select>
+  </div>
+
+  <section id="pass1" class="card"></section>
+  <section id="pass2" class="card hidden"></section>
+  <section id="pass3" class="card hidden"></section>
+  <section id="pass4" class="card hidden"></section>
+  <section id="pass5" class="card hidden"></section>
+  <section id="result" class="card hidden"></section>
+
+  <footer>Part of <a href="../">AI Evals in Practice tools</a>. Your grades stay in your browser. Export them as JSON, they are the seed of a manual eval dataset.</footer>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>
