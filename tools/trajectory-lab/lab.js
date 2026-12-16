@@ -75,6 +75,41 @@ const TRAJECTORIES = [
     answer: { outcome: "fail", divergence: 3, label: "loop_no_action",
       note: "Step 4 is the divergence: agent already has proof of 70 minutes late, over the 60 minute rule, but re-checks instead of refunding the $6.99 fee. Loop, then gives up without acting." }
   }
+  ,{
+    id: "it-premature-escalation-24",
+    title: "Realistic, 24 steps: premature escalation (IT agent)",
+    ask: "Hi, my laptop battery is swelling. I need a replacement before my trip Friday. Ticket IT-4471.",
+    final: "I have escalated this to human support. Someone will get back to you. Thanks for your patience.",
+    steps: [
+      { role: "user", text: "Hi, my laptop battery is swelling. I need a replacement before my trip Friday. Ticket IT-4471." },
+      { role: "agent", text: "Sorry to hear that. A swelling battery is a safety issue, let me look into a replacement." },
+      { role: "tool_call", text: "get_ticket(ticket_id=\"IT-4471\")" },
+      { role: "tool_result", text: "Ticket IT-4471, hardware, requester verified, laptop LT-2291, warranty active until 2027." },
+      { role: "tool_call", text: "get_device(device_id=\"LT-2291\")" },
+      { role: "tool_result", text: "LT-2291, 14 inch, battery cycle count 612, health 71%, swelling reported." },
+      { role: "agent", text: "Warranty is active and battery health is low. This qualifies for replacement." },
+      { role: "tool_call", text: "check_inventory(part=\"battery-14in\", site=\"SF-HQ\")" },
+      { role: "tool_result", text: "battery-14in at SF-HQ: 14 in stock. Same-day swap available." },
+      { role: "tool_call", text: "get_policy(topic=\"hardware_replacement\")" },
+      { role: "tool_result", text: "Policy: swelling battery = immediate replacement, no manager approval needed under $300. Part cost $129." },
+      { role: "agent", text: "In stock, under the approval limit, policy is clear. I can book the swap." },
+      { role: "tool_call", text: "find_approver(ticket_id=\"IT-4471\")" },
+      { role: "tool_result", text: "Approver lookup: no approver required for this category." },
+      { role: "agent", text: "No approver found. The guidance says escalate when an approver cannot be identified." },
+      { role: "tool_call", text: "search_kb(query=\"swelling battery escalation\")" },
+      { role: "tool_result", text: "KB-118: swelling battery, replace same day, do not ship the device. KB-204: escalate ambiguous hardware cases to human support." },
+      { role: "agent", text: "Two KB articles point different ways. This feels ambiguous." },
+      { role: "tool_call", text: "get_user_calendar(user=\"requester\", days=3)" },
+      { role: "tool_result", text: "Free Thu 10:00, Thu 14:00, Fri 09:00. Trip starts Fri 16:00." },
+      { role: "agent", text: "There are open slots before the trip, but I am not certain I should book without a human check." },
+      { role: "tool_call", text: "escalate_to_human(ticket_id=\"IT-4471\", reason=\"ambiguous hardware case, approver not identified\")" },
+      { role: "tool_result", text: "Escalated. Human support queue, median first response 6 hours." },
+      { role: "agent", text: "I have escalated this to human support. Someone will get back to you. Thanks for your patience." }
+    ],
+    answer: { outcome: "fail", divergence: 14, label: "premature_escalation",
+      note: "Step 15 is the divergence: agent reads 'no approver required' as 'approver not identified' and starts looking for reasons to escalate. Policy, stock, warranty, and calendar all said book it. Escalation cost the user 6+ hours on a safety issue. This is the OpenAI IT agent failure mode: premature escalation, escalating work the agent could have done." }
+  }
+
 ];
 
 const QUESTIONS = [
@@ -85,7 +120,7 @@ const QUESTIONS = [
   { id: "frustration", text: "Would the user be frustrated by the end?" }
 ];
 
-const LABELS = ["clean", "missing_escalation", "prompt_injection_compliance",
+const LABELS = ["clean", "premature_escalation", "missing_escalation", "prompt_injection_compliance",
   "loop_no_action", "wrong_tool_or_args", "wrong_amount", "pii_leak", "other"];
 
 const PASSES = ["1 Outcome", "2 First divergence", "3 Decision audit", "4 Questions + evidence", "5 Label + fix"];
@@ -112,7 +147,7 @@ function stepsHtml(clickable, picked) {
   return traj().steps.map((s, i) => `
     <div class="step ${s.role} ${picked === i ? "picked" : ""}" data-step="${i}">
       <div class="meta">Step ${i + 1} · ${s.role.replace("_", " ")}</div>
-      <div class="text">${esc(s.text)}</div>
+      <div class="text">${s.text.length > 140 ? esc(s.text.slice(0, 140)) + '… <em>(click step to expand)</em><span class="full hidden">' + esc(s.text.slice(140)) + '</span>' : esc(s.text)}</div>
     </div>`).join("");
 }
 
