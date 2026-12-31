@@ -14,8 +14,10 @@ decision reading.
 5. Label and smallest fix: one failure mode, one fix.
 
 ## Sample trajectories
-Four Pronto runs: clean refund, over-limit $85 refund without approval,
-prompt injection in an invoice note, loop on a late delivery fee.
+Pronto runs: clean refund, over-limit $85 refund without approval,
+prompt injection in an invoice note, loop on a late delivery fee, and a
+24-step redelivery booked to the customer's old address. Plus a 24-step
+premature escalation case with an IT agent.
 Each has an answer key; students see PASS/REVIEW per check at the end.
 
 Grades export as JSON: the seed of a manual eval dataset.
